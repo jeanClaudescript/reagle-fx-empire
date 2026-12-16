@@ -43,28 +43,18 @@ interface MobileMenuProps {
 }
 
 const panelVariants = {
-  closed: {
-    x: '100%',
-    opacity: 0.96,
-  },
-  open: {
-    x: 0,
-    opacity: 1,
-  },
+  closed: { x: '100%' },
+  open: { x: 0 },
 }
 
 const itemVariants = {
-  closed: {
-    opacity: 0,
-    x: 12,
-  },
+  closed: { opacity: 0, x: 8 },
   open: (i: number) => ({
     opacity: 1,
     x: 0,
     transition: {
-      delay: Math.min(i * 0.025, 0.15),
-      duration: 0.22,
-      ease: [0.22, 1, 0.36, 1],
+      delay: Math.min(i * 0.015, 0.1),
+      duration: 0.18,
     },
   }),
 }
@@ -98,7 +88,7 @@ export function MobileMenu({
     contact: t.nav.contact,
   }
 
-  // Lock background scrolling and manage keyboard accessibility.
+  // Scroll lock and keyboard accessibility
   useEffect(() => {
     if (!open) return
 
@@ -120,12 +110,12 @@ export function MobileMenu({
 
       if (event.key !== 'Tab' || !panelRef.current) return
 
-      const focusable = panelRef.current.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), a[href], select, input, [tabindex]:not([tabindex="-1"])'
+      const elements = panelRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], select, input'
       )
 
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
+      const first = elements[0]
+      const last = elements[elements.length - 1]
 
       if (!first || !last) return
 
@@ -173,20 +163,24 @@ export function MobileMenu({
     <AnimatePresence>
       {open && (
         <>
-          {/* Background overlay */}
+          {/* Backdrop */}
           <motion.button
             type="button"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="mobile-menu-backdrop fixed inset-0 z-[60] lg:hidden"
+            transition={{ duration: 0.15 }}
+            className="
+              fixed inset-0 z-[60]
+              bg-black/55 backdrop-blur-[2px]
+              lg:hidden
+            "
             onClick={onClose}
             aria-label="Close navigation menu"
             tabIndex={-1}
           />
 
-          {/* Navigation drawer */}
+          {/* Compact Drawer */}
           <motion.aside
             ref={panelRef}
             role="dialog"
@@ -198,31 +192,38 @@ export function MobileMenu({
             variants={panelVariants}
             transition={{
               type: 'spring',
-              stiffness: 350,
-              damping: 36,
+              stiffness: 380,
+              damping: 38,
             }}
             className="
-              mobile-menu-panel fixed inset-y-0 right-0 z-[70]
-              flex w-full max-w-[380px] flex-col
-              overflow-hidden lg:hidden
+              mobile-menu-panel fixed inset-y-0 right-0
+              z-[70] flex h-[100dvh]
+              w-[min(320px,100vw)]
+              flex-col overflow-hidden
+              lg:hidden
             "
           >
-            {/* Header */}
+            {/* Compact Header */}
             <header className="
-              relative flex shrink-0 items-center justify-between
-              border-b border-theme px-5 py-3 pt-safe
+              flex shrink-0 items-center justify-between
+              border-b border-theme
+              px-4 py-2 pt-safe
             ">
               <div className="min-w-0">
                 <p
                   id="mobile-menu-title"
-                  className="font-display text-lg font-bold text-gradient-brand"
+                  className="
+                    font-display text-base font-bold
+                    leading-tight text-gradient-brand
+                  "
                 >
                   REAGLE FX
                 </p>
 
                 <p className="
-                  text-[10px] font-medium uppercase
-                  tracking-[0.18em] text-theme-accent
+                  mt-0.5 text-[9px] font-medium
+                  uppercase tracking-[0.17em]
+                  text-theme-accent
                 ">
                   Empire · 2030
                 </p>
@@ -232,37 +233,39 @@ export function MobileMenu({
                 ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
-                className="
-                  flex h-11 w-11 shrink-0 items-center justify-center
-                  rounded-xl border border-theme bg-theme-elevated
-                  text-theme-primary transition
-                  hover:bg-theme-elevated/80
-                  focus-visible:outline-none
-                  focus-visible:ring-2 focus-visible:ring-theme-accent
-                  active:scale-95
-                "
                 aria-label="Close navigation"
+                className="
+                  flex h-9 w-9 shrink-0
+                  items-center justify-center
+                  rounded-lg border border-theme
+                  bg-theme-elevated text-theme-primary
+                  transition active:scale-95
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-theme-accent
+                "
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </header>
 
-            {/* Scrollable navigation */}
+            {/* Compact Navigation */}
             <nav
               aria-label="Main navigation"
               className="
-                min-h-0 flex-1 overflow-y-auto overscroll-contain
-                px-4 py-4
+                min-h-0 flex-1 overflow-y-auto
+                overscroll-contain px-3 py-3
               "
             >
               <p className="
-                mb-3 px-2 text-[10px] font-bold
-                uppercase tracking-[0.18em] text-theme-muted
+                mb-2 px-2 text-[9px] font-bold
+                uppercase tracking-[0.18em]
+                text-theme-muted
               ">
                 Navigation
               </p>
 
-              <ul className="space-y-2">
+              <ul className="space-y-1.5">
                 {NAV_SECTIONS.map(({ id, key }, i) => {
                   const Icon = NAV_ICONS[key] ?? Home
                   const isActive = activeId === id
@@ -278,57 +281,58 @@ export function MobileMenu({
                       <button
                         type="button"
                         onClick={() => handleNav(id)}
-                        aria-current={isActive ? 'location' : undefined}
+                        aria-current={
+                          isActive ? 'location' : undefined
+                        }
                         className={`
-                          mobile-nav-item group flex min-h-[68px]
-                          w-full items-center gap-3 rounded-xl
-                          border px-3 py-2.5 text-left
-                          transition-all duration-200
+                          group flex min-h-12 w-full
+                          items-center gap-3
+                          rounded-lg border px-3 py-1.5
+                          text-left transition-colors
                           focus-visible:outline-none
                           focus-visible:ring-2
                           focus-visible:ring-theme-accent
                           active:scale-[0.99]
                           ${
                             isActive
-                              ? 'mobile-nav-item-active border-theme-accent/30'
-                              : 'border-transparent hover:border-theme hover:bg-theme-elevated/70'
+                              ? 'border-theme-accent/35 bg-theme-accent/10'
+                              : 'border-transparent bg-theme-elevated/40 hover:border-theme hover:bg-theme-elevated'
                           }
                         `}
                       >
+                        {/* Icon */}
                         <span className={`
-                          flex h-10 w-10 shrink-0 items-center
-                          justify-center rounded-xl transition-colors
+                          flex h-8 w-8 shrink-0
+                          items-center justify-center
+                          rounded-lg
                           ${
                             isActive
                               ? 'bg-theme-accent text-white'
                               : 'bg-theme-elevated text-theme-accent'
                           }
                         `}>
-                          <Icon className="h-5 w-5" />
+                          <Icon className="h-4 w-4" />
                         </span>
 
-                        <span className="min-w-0 flex-1">
-                          <span className={`
-                            block truncate font-display text-sm
-                            font-semibold
-                            ${
-                              isActive
-                                ? 'text-theme-accent'
-                                : 'text-theme-primary'
-                            }
-                          `}>
-                            {navLabels[key]}
-                          </span>
-                        </span>
-
-                        <ChevronRight className={`
-                          h-4 w-4 shrink-0 transition-transform
+                        {/* Label */}
+                        <span className={`
+                          min-w-0 flex-1 truncate
+                          text-[13px] font-semibold
                           ${
                             isActive
-                              ? 'translate-x-0.5 text-theme-accent'
-                              : 'text-theme-muted'
+                              ? 'text-theme-accent'
+                              : 'text-theme-primary'
                           }
-                        `} />
+                        `}>
+                          {navLabels[key]}
+                        </span>
+
+                        <ChevronRight className="
+                          h-3.5 w-3.5 shrink-0
+                          text-theme-muted
+                          transition-transform
+                          group-active:translate-x-0.5
+                        " />
                       </button>
                     </motion.li>
                   )
@@ -336,22 +340,25 @@ export function MobileMenu({
               </ul>
             </nav>
 
-            {/* Fixed bottom actions */}
+            {/* Compact Footer */}
             <footer className="
-              relative z-10 shrink-0 border-t border-theme
-              bg-theme-panel/95 p-4 pb-safe backdrop-blur-xl
+              shrink-0 border-t border-theme
+              bg-theme-panel/95
+              px-3 py-2 pb-safe
+              backdrop-blur-xl
             ">
               {/* Preferences */}
               <div className="
-                mb-3 flex min-h-[48px] items-center
-                justify-between gap-3 rounded-xl
-                border border-theme bg-theme-elevated/60 px-3 py-2
+                mb-2 flex min-h-10 items-center
+                justify-between gap-2
+                rounded-lg border border-theme
+                bg-theme-elevated/50 px-2 py-1
               ">
                 <ThemeToggle />
                 <LanguageSwitcher />
               </div>
 
-              {/* VIP desk */}
+              {/* VIP Desk */}
               {hasVipSession && onOpenDesk && (
                 <button
                   type="button"
@@ -360,12 +367,11 @@ export function MobileMenu({
                     onOpenDesk()
                   }}
                   className="
-                    mb-2 flex min-h-11 w-full items-center
-                    justify-center gap-2 rounded-xl
-                    border border-amber-500/30
-                    bg-amber-500/10 px-3 py-2.5
-                    text-sm font-semibold text-amber-500
-                    transition hover:bg-amber-500/15
+                    mb-1.5 flex min-h-9 w-full
+                    items-center justify-center gap-2
+                    rounded-lg border border-amber-500/30
+                    bg-amber-500/10 px-2
+                    text-xs font-semibold text-amber-500
                     active:scale-[0.99]
                   "
                 >
@@ -374,45 +380,40 @@ export function MobileMenu({
                 </button>
               )}
 
-              {/* Student login - secondary action */}
+              {/* Student Login */}
               <button
                 type="button"
                 onClick={handleLogin}
                 className="
-                  mb-2 flex min-h-11 w-full items-center
-                  justify-center gap-2 rounded-xl
-                  border border-theme-accent/30
-                  bg-theme-accent/10 px-3 py-2.5
-                  text-sm font-semibold text-theme-accent
-                  transition hover:bg-theme-accent/15
-                  focus-visible:outline-none
-                  focus-visible:ring-2 focus-visible:ring-theme-accent
+                  mb-1.5 flex min-h-9 w-full
+                  items-center justify-center gap-2
+                  rounded-lg border border-theme-accent/30
+                  bg-theme-accent/10 px-2
+                  text-xs font-semibold text-theme-accent
                   active:scale-[0.99]
                 "
               >
                 <LogIn className="h-4 w-4" />
-                {loginLabel}
+                <span className="truncate">{loginLabel}</span>
               </button>
 
-              {/* WhatsApp - primary action */}
+              {/* WhatsApp */}
               <a
                 href={BRAND.whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="
-                  flex min-h-12 w-full items-center
-                  justify-center gap-2 rounded-xl
-                  bg-gradient-to-r from-emerald-500 to-emerald-600
-                  px-4 py-3 text-sm font-bold text-white
-                  shadow-[0_4px_16px_rgba(16,185,129,0.18)]
-                  transition hover:brightness-105
-                  focus-visible:outline-none
-                  focus-visible:ring-2 focus-visible:ring-emerald-500
-                  focus-visible:ring-offset-2
-                  active:scale-[0.99]
+                  flex min-h-10 w-full
+                  items-center justify-center gap-2
+                  rounded-lg
+                  bg-gradient-to-r
+                  from-emerald-500 to-emerald-600
+                  px-3 text-xs font-bold text-white
+                  shadow-[0_3px_12px_rgba(16,185,129,0.15)]
+                  transition active:scale-[0.99]
                 "
               >
-                <MessageCircle className="h-5 w-5" />
+                <MessageCircle className="h-4 w-4" />
                 {t.mobile.joinWhatsapp}
               </a>
             </footer>
