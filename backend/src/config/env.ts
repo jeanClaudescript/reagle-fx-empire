@@ -7,6 +7,8 @@ const DEFAULT_FRONTEND_ORIGINS = [
   'http://127.0.0.1:5173',
   'https://reagle-fx-empire.vercel.app',
   'https://reagle-fx-empire.onrender.com',
+  'https://reaglex.com',
+  'https://www.reaglex.com',
 ]
 
 function frontendOrigins() {

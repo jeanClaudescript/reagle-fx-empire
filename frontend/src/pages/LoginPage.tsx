@@ -15,14 +15,19 @@ export function LoginPage() {
   const logoTaps = useRef({ count: 0, lastAt: 0 })
 
   useEffect(() => {
-    captureReferralFromSearch()
-    const params = new URLSearchParams(window.location.search)
-    if (params.get('tab') === 'admin' || params.get('role') === 'admin') {
-      setAdminOpen(true)
+    const syncFromUrl = () => {
+      captureReferralFromSearch()
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('tab') === 'admin' || params.get('role') === 'admin') {
+        setAdminOpen(true)
+      }
+      if (params.get('mode') === 'signup' || getStoredReferralCode()) {
+        setStudentMode('signup')
+      }
     }
-    if (params.get('mode') === 'signup' || getStoredReferralCode()) {
-      setStudentMode('signup')
-    }
+    syncFromUrl()
+    window.addEventListener('popstate', syncFromUrl)
+    return () => window.removeEventListener('popstate', syncFromUrl)
   }, [])
 
   const onLogoTap = () => {

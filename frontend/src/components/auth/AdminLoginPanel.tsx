@@ -37,7 +37,8 @@ export function AdminLoginPanel({
         setLoading(true)
         try {
           await loginAdmin(email, password, remember)
-          window.location.pathname = '/admin'
+          window.history.pushState({}, '', '/admin')
+          window.dispatchEvent(new PopStateEvent('popstate'))
         } catch (err) {
           setError(err instanceof Error ? err.message : 'Login failed')
         } finally {

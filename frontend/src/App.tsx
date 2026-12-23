@@ -18,7 +18,20 @@ import { resolvePathWithAdminGuard } from '@/admin/adminRouteGuard'
 import { MediaViewerProvider } from '@/components/admin/media/MediaViewerContext'
 import { captureReferralFromSearch, resolveReferralPath } from '@/referral/referralStorage'
 
+function restoreSpaPath() {
+  try {
+    const saved = sessionStorage.getItem('rfx-spa-path')
+    if (!saved) return
+    sessionStorage.removeItem('rfx-spa-path')
+    const here = window.location.pathname + window.location.search + window.location.hash
+    if (saved !== here) window.history.replaceState({}, '', saved)
+  } catch {
+    /* private mode */
+  }
+}
+
 function syncAppPath() {
+  restoreSpaPath()
   captureReferralFromSearch(window.location.search)
   const resolved = resolveReferralPath(window.location.pathname)
   if (resolved.captured) {

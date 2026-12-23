@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Reagle FX Empire</title>
+    <script>
+      (function () {
+        var path = location.pathname + location.search + location.hash
+        try {
+          if (path && path !== '/') sessionStorage.setItem('rfx-spa-path', path)
+        } catch (e) {}
+        location.replace('/')
+      })()
+    </script>
+  </head>
+  <body></body>
+</html>

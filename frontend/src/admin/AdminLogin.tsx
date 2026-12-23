@@ -11,7 +11,8 @@ export function AdminLogin() {
 
   useEffect(() => {
     if (isAdminAuthenticated()) {
-      window.location.pathname = '/admin'
+      window.history.replaceState({}, '', '/admin')
+      window.dispatchEvent(new PopStateEvent('popstate'))
       return
     }
     window.history.replaceState({}, '', '/login?tab=admin')

@@ -10,6 +10,6 @@ services:
       - key: NODE_VERSION
         value: 20
       - key: FRONTEND_ORIGIN
-        value: http://localhost:5173,https://reagle-fx-empire.vercel.app
+        value: http://localhost:5173,https://reagle-fx-empire.vercel.app,https://reaglex.com,https://www.reaglex.com
       - key: ALLOW_VERCEL_PREVIEW_ORIGINS
         value: "true"
