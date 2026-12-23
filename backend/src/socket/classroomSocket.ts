@@ -1,6 +1,6 @@
 import type { Server as HttpServer } from 'http'
 import { Server, type Socket } from 'socket.io'
-import { env } from '../config/env.js'
+import { env, isAllowedFrontendOrigin } from '../config/env.js'
 import { validateAdminSession } from '../services/adminAuthService.js'
 import { validateRegisteredStudentSession } from '../services/studentAuthService.js'
 import { canAccessVipDesk } from '../services/membershipService.js'
@@ -158,7 +158,9 @@ async function persistAndBroadcast(
 export function initClassroomSocket(httpServer: HttpServer) {
   const io = new Server(httpServer, {
     cors: {
-      origin: env.frontendOrigins,
+      origin: (origin, callback) => {
+        callback(null, isAllowedFrontendOrigin(origin))
+      },
       credentials: true,
     },
     path: '/socket.io',

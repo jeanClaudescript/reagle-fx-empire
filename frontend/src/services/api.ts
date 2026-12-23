@@ -1,7 +1,20 @@
 import { getAdminAuthToken } from '@/admin/adminSession'
 import { getStudentAuthToken } from '@/student/studentSession'
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || 'http://localhost:4000'
+/** Production API when a build is not given VITE_API_URL. Dev always prefers localhost. */
+const PRODUCTION_API_URL = 'https://reagle-fx-empire.onrender.com'
+
+function resolveApiBase() {
+  const fromEnv = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/$/, '')
+  if (import.meta.env.DEV) {
+    if (fromEnv && /localhost|127\.0\.0\.1/.test(fromEnv)) return fromEnv
+    return 'http://localhost:4000'
+  }
+  if (fromEnv && !/localhost|127\.0\.0\.1/.test(fromEnv)) return fromEnv
+  return PRODUCTION_API_URL
+}
+
+const API_BASE = resolveApiBase()
 
 type RequestInitLite = {
   method?: string

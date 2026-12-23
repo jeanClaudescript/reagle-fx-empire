@@ -2,13 +2,25 @@ import dotenv from 'dotenv'
 
 dotenv.config()
 
+const DEFAULT_FRONTEND_ORIGINS = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'https://reagle-fx-empire.vercel.app',
+  'https://reagle-fx-empire.onrender.com',
+]
+
+function frontendOrigins() {
+  const fromEnv = (process.env.FRONTEND_ORIGIN || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+  return [...new Set([...DEFAULT_FRONTEND_ORIGINS, ...fromEnv])]
+}
+
 export const env = {
   port: Number(process.env.PORT || 4000),
   mongodbUri: process.env.MONGODB_URI?.trim() || '',
-  frontendOrigins: (process.env.FRONTEND_ORIGIN || 'http://localhost:5173')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean),
+  frontendOrigins: frontendOrigins(),
   allowVercelPreviewOrigins: (process.env.ALLOW_VERCEL_PREVIEW_ORIGINS || 'true').toLowerCase() === 'true',
   cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME?.trim() || '',
   cloudinaryApiKey: process.env.CLOUDINARY_API_KEY?.trim() || '',
@@ -34,4 +46,11 @@ export const env = {
   finnhubApiKey: process.env.FINNHUB_API_KEY?.trim() || '',
   /** Optional — Gemini AI for lesson enhancement (admin toggle; core works without it) */
   geminiApiKey: process.env.GEMINI_API_KEY?.trim() || '',
+}
+
+export function isAllowedFrontendOrigin(origin?: string) {
+  if (!origin) return true
+  if (env.frontendOrigins.includes(origin)) return true
+  if (env.allowVercelPreviewOrigins && origin.endsWith('.vercel.app')) return true
+  return false
 }

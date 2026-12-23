@@ -1,8 +1,8 @@
 import cors from 'cors'
 import express from 'express'
 import { createServer } from 'http'
-import { env } from './config/env.js'
-import { connectDatabase, getLastConnectionError } from './db/connect.js'
+import { env, isAllowedFrontendOrigin } from './config/env.js'
+import { connectDatabase, getLastConnectionError, isDatabaseReady } from './db/connect.js'
 import { cmsRoutes } from './routes/cmsRoutes.js'
 import { messageRoutes } from './routes/messageRoutes.js'
 import { mediaRoutes } from './routes/mediaRoutes.js'
@@ -24,23 +24,11 @@ import { isUserFacingBadRequest, toUserFacingError } from './utils/userFacingErr
 configureCloudinary()
 
 const app = express()
-let dbReady = false
-
-function isAllowedOrigin(origin?: string): boolean {
-  if (!origin) return true
-  if (env.frontendOrigins.includes(origin)) return true
-  if (env.allowVercelPreviewOrigins && origin.endsWith('.vercel.app')) return true
-  return false
-}
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (isAllowedOrigin(origin)) {
-        callback(null, true)
-        return
-      }
-      callback(null, false)
+      callback(null, isAllowedFrontendOrigin(origin))
     },
     credentials: true,
   }),
@@ -52,7 +40,7 @@ app.get('/api/health', (_req, res) => {
   res.status(200).json({
     ok: true,
     service: 'coachpeter250-backend',
-    db: dbReady ? 'connected' : dbError ? 'connection_failed' : 'not_configured',
+    db: isDatabaseReady() ? 'connected' : dbError ? 'connection_failed' : 'not_configured',
     dbError: dbError ?? undefined,
     media: isCloudinaryConfigured() ? 'cloudinary' : 'not_configured',
     auth: 'role-based',
@@ -64,61 +52,61 @@ app.use('/api/media', mediaRoutes)
 app.use('/api/market', marketRoutes)
 
 app.use('/api/cms', (req, res, next) => {
-  if (!dbReady) {
+  if (!isDatabaseReady()) {
     return res.status(503).json({ error: 'Database not configured yet' })
   }
   return cmsRoutes(req, res, next)
 })
 app.use('/api/messages', (req, res, next) => {
-  if (!dbReady) {
+  if (!isDatabaseReady()) {
     return res.status(503).json({ error: 'Database not configured yet' })
   }
   return messageRoutes(req, res, next)
 })
 app.use('/api/payments', (req, res, next) => {
-  if (!dbReady) {
+  if (!isDatabaseReady()) {
     return res.status(503).json({ error: 'Database not configured yet' })
   }
   return paymentRoutes(req, res, next)
 })
 app.use('/api/students', (req, res, next) => {
-  if (!dbReady) {
+  if (!isDatabaseReady()) {
     return res.status(503).json({ error: 'Database not configured yet' })
   }
   return studentRoutes(req, res, next)
 })
 app.use('/api/auth', (req, res, next) => {
-  if (!dbReady) {
+  if (!isDatabaseReady()) {
     return res.status(503).json({ error: 'Database not configured yet' })
   }
   return authRoutes(req, res, next)
 })
 app.use('/api/live', (req, res, next) => {
-  if (!dbReady) {
+  if (!isDatabaseReady()) {
     return res.status(503).json({ error: 'Database not configured yet' })
   }
   return liveRoutes(req, res, next)
 })
 app.use('/api/classroom', (req, res, next) => {
-  if (!dbReady) {
+  if (!isDatabaseReady()) {
     return res.status(503).json({ error: 'Database not configured yet' })
   }
   return classroomRoutes(req, res, next)
 })
 app.use('/api/desk-chat', (req, res, next) => {
-  if (!dbReady) {
+  if (!isDatabaseReady()) {
     return res.status(503).json({ error: 'Database not configured yet' })
   }
   return deskChatRoutes(req, res, next)
 })
 app.use('/api/engagement', (req, res, next) => {
-  if (!dbReady) {
+  if (!isDatabaseReady()) {
     return res.status(503).json({ error: 'Database not configured yet' })
   }
   return engagementRoutes(req, res, next)
 })
 app.use('/api/education', (req, res, next) => {
-  if (!dbReady) {
+  if (!isDatabaseReady()) {
     return res.status(503).json({ error: 'Database not configured yet' })
   }
   return educationRoutes(req, res, next)
@@ -140,16 +128,15 @@ app.use(
 )
 
 async function start() {
-  dbReady = await connectDatabase()
+  const dbReady = await connectDatabase()
   const httpServer = createServer(app)
   initClassroomSocket(httpServer)
   if (dbReady) {
     startEngagementScheduler()
     startEducationScheduler()
   }
-  httpServer.listen(env.port, () => {
-    console.log(`Backend listening on http://localhost:${env.port}`)
-    console.log(`Socket.IO classroom on ws://localhost:${env.port}/socket.io`)
+  httpServer.listen(env.port, '0.0.0.0', () => {
+    console.log(`Backend listening on 0.0.0.0:${env.port}`)
   })
 }
 
